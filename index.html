@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <title>RAIN.BOX — 陈雨荷 CHEN YUHE | Spatial Visual &amp; Exhibition Design</title>
@@ -37,11 +37,8 @@
       font-family: "Inter", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: clip;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    #app { overflow-x: clip; }
 
     button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
     button:focus:not(:focus-visible) { outline: none; }
@@ -334,16 +331,7 @@
     html.dark #themeToggle .inner-sq { background-color: #ffffff; }
 
     /* ================= 首页：100vh Seventeen 空间剧场 ================= */
-    .home-stage { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; touch-action: none; }
-
-    /* 移动端顶部可横滑分类筛选条与首页右侧画册预览卡（桌面端完全隐藏） */
-    .mobile-disc-strip,
-    .mobile-home-spotlight,
-    .nav-mobile-back,
-    .nav-mobile-title,
-    .lb-mobile-hint {
-      display: none;
-    }
+    .home-stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
 
     .disciplines-rail {
       position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 30;
@@ -2425,701 +2413,63 @@
     body:has(.case-gallery) #lbStageWrap { align-items: flex-start; justify-content: flex-start; }
     body:has(.case-gallery) #lbImg { flex: none; margin: auto; }
 
-    .lb-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .lb-topbar-right {
-      display: flex; align-items: center; gap: 6px;
-    }
-    .lb-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .lb-meta {
-      text-align: center; max-width: 720px; flex: 1; min-width: 0;
-    }
-
-    @media (hover: none) {
-      .media-frame .zoom-hint,
-      .layer-stage .zoom-hint,
-      .filmstrip-frame .zoom-hint,
-      .bw-zoom-pill { display: none !important; }
-      .media-frame:hover img,
-      .bw-shot:hover img,
-      .bw-hero-media:hover img,
-      .atlas-ed-media:hover img { transform: none; }
-    }
-
     @media (max-width: 960px) {
-      #navbar {
-        height: 52px;
-        padding: 0 14px;
-        gap: 8px;
-        background-color: rgba(255, 255, 255, 0.92);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--hairline);
-      }
-      html.dark #navbar {
-        background-color: rgba(0, 0, 0, 0.88);
-      }
-      .page-wrap { padding-top: 52px; }
-      #readingProgress { top: 52px; }
+      #navbar { padding: 0 16px; }
       .disciplines-rail, .eye-label, .nav-center, .doodle-float { display: none; }
-      .nav-mobile-back { display: inline-flex; }
-      .nav-mobile-title {
-        display: block;
-        flex: 1;
-        min-width: 0;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--fg);
-        opacity: 0.78;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding-left: 8px;
-        border-left: 1px solid var(--hairline);
-      }
-
-      /* 子页 Menu 展开升级为毛玻璃 2 列卡片网格抽屉，触控优雅、零挤压 */
-      #navbar.subpage .inline-menu-items {
-        position: fixed;
-        top: 52px;
-        left: 0;
-        right: 0;
-        z-index: 59;
-        max-width: none;
-        background-color: rgba(255, 255, 255, 0.96);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
-        border-bottom: 1px solid var(--hairline);
-        padding: 0 14px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        max-height: 0;
-        opacity: 0;
-        pointer-events: none;
-        overflow: hidden;
-        transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.24s ease;
-      }
-      html.dark #navbar.subpage .inline-menu-items {
-        background-color: rgba(12, 12, 12, 0.96);
-      }
-      #navbar.subpage .inline-menu-items.open {
-        max-width: none;
-        max-height: 220px;
-        opacity: 1;
-        pointer-events: auto;
-        padding: 12px 14px 14px;
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.1);
-      }
-      #navbar.subpage .inline-menu-items .tag-block {
-        height: 38px;
-        justify-content: space-between;
-        padding: 0 12px;
-        font-size: 12.5px;
-        background-color: var(--surface-subtle);
-        color: var(--fg);
-        border: 1px solid var(--hairline);
-      }
-      #navbar.subpage .inline-menu-items .tag-block.active {
-        background-color: var(--fg);
-        color: var(--bg);
-        border-color: var(--fg);
-      }
-      #navbar.subpage .inline-menu-items .tag-block:last-child {
-        grid-column: 1 / -1;
-        justify-content: center;
-        background-color: var(--taupe);
-        color: #000000;
-        border-color: transparent;
-        font-weight: 500;
-      }
-
-      /* 移动端首页顶部分类轻胶囊横滑筛选条 */
-      .mobile-disc-strip {
-        position: fixed;
-        top: 52px;
-        left: 0;
-        right: 0;
-        z-index: 35;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 14px 10px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        background: linear-gradient(180deg, var(--bg) 76%, rgba(255, 255, 255, 0) 100%);
-      }
-      html.dark .mobile-disc-strip {
-        background: linear-gradient(180deg, var(--bg) 76%, rgba(0, 0, 0, 0) 100%);
-      }
-      .mobile-disc-strip::-webkit-scrollbar { display: none; }
-      .mobile-disc-chip {
-        flex: 0 0 auto;
-        font-size: 11.5px;
-        line-height: 1;
-        padding: 7px 11px;
-        border-radius: 999px;
-        border: 1px solid transparent;
-        background: var(--surface-subtle);
-        color: var(--muted);
-        white-space: nowrap;
-        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-      }
-      .mobile-disc-chip.lit {
-        background: var(--fg);
-        color: var(--bg);
-        font-weight: 500;
-      }
-
-      /* 移动端首页：左侧精炼色谱脊柱 + 右侧画册级实时空间预览卡 */
-      .spine-viewport {
-        justify-content: flex-start;
-        padding-left: 16px;
-      }
-      .spine-track { width: 72px; }
-      .spine-row { height: 74px; }
-      .swatch-block { width: 66px; height: 68px; border-radius: 2px; }
-      .swatch-block.neighbor { width: 72px; transform: translateX(0); }
-      .swatch-block.hovered {
-        width: 82px;
-        transform: translateX(0);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-      }
-      .eye-open .swatch-block.neighbor { width: 74px; transform: translateX(0); }
-      .eye-open .swatch-block.hovered { width: 86px; transform: translateX(0); }
-      /* 移动端由右侧画册级实时预览卡接管信息展示，隐藏旧的细长灰条 callout */
-      .swatch-callout { display: none !important; }
-
-      .mobile-home-spotlight {
-        position: fixed;
-        left: 112px;
-        right: 16px;
-        top: 50%;
-        transform: translateY(-48%);
-        z-index: 32;
-        display: flex;
-        flex-direction: column;
-        background: var(--bg);
-        border: 1px solid var(--hairline);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.07);
-        overflow: hidden;
-        cursor: pointer;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      html.dark .mobile-home-spotlight {
-        background: #0d0d0c;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      }
-      .mobile-home-spotlight.ready {
-        opacity: 1;
-        pointer-events: auto;
-      }
-      .mhs-media {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 10.5;
-        background: var(--surface-subtle);
-        overflow: hidden;
-      }
-      .mhs-media img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: opacity 0.22s ease;
-      }
-      .mhs-accent-bar {
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 4px;
-        z-index: 2;
-        transition: background-color 0.24s ease;
-      }
-      .mhs-index-pill {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        z-index: 2;
-        padding: 3px 7px;
-        font-size: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        background: rgba(14, 14, 14, 0.72);
-        color: #ffffff;
-        backdrop-filter: blur(6px);
-      }
-      .mhs-body {
-        padding: 13px 14px 14px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .mhs-kicker {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 10.5px;
-        color: var(--muted);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      .mhs-title {
-        font-size: 16.5px;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-        line-height: 1.28;
-        color: var(--fg);
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .mhs-en {
-        font-size: 11px;
-        color: var(--muted);
-        line-height: 1.38;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .mhs-foot {
-        margin-top: 6px;
-        padding-top: 10px;
-        border-top: 1px solid var(--hairline);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .mhs-meta {
-        font-size: 11px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .mhs-cta {
-        flex-shrink: 0;
-        padding: 6px 11px;
-        background: var(--fg);
-        color: var(--bg);
-        font-size: 11.5px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-      }
-
-      /* 首页顶底柔和渐隐层，彻底防止脊柱色块透到 RB Logo 或底栏背后 */
-      .home-stage::before {
-        content: "";
-        position: fixed;
-        left: 0;
-        right: 0;
-        top: 0;
-        height: 100px;
-        background: linear-gradient(180deg, var(--bg) 82%, rgba(255, 255, 255, 0) 100%);
-        pointer-events: none;
-        z-index: 25;
-      }
-      html.dark .home-stage::before {
-        background: linear-gradient(180deg, var(--bg) 82%, rgba(0, 0, 0, 0) 100%);
-      }
-      .home-stage::after {
-        content: "";
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: calc(58px + env(safe-area-inset-bottom));
-        background: linear-gradient(0deg, var(--bg) 72%, rgba(255, 255, 255, 0) 100%);
-        pointer-events: none;
-        z-index: 25;
-      }
-      html.dark .home-stage::after {
-        background: linear-gradient(0deg, var(--bg) 72%, rgba(0, 0, 0, 0) 100%);
-      }
-
-      /* 底部控制栏：左下署名，右下「睁眼切换 + 主题方格」齐平对称排布 */
-      .eye-rail {
-        right: 52px;
-        top: auto;
-        bottom: calc(13px + env(safe-area-inset-bottom));
-        transform: none !important;
-        z-index: 60;
-      }
-      .eye-btn {
-        height: 28px;
-        background: var(--surface-subtle);
-        border: 1px solid var(--hairline);
-        border-radius: 999px;
-        padding: 0 10px;
-      }
-      .seventeen-eye { width: 26px; height: 18px; }
-      #themeToggle {
-        left: auto;
-        right: 16px;
-        bottom: calc(16px + env(safe-area-inset-bottom));
-        width: 22px;
-        height: 22px;
-      }
-      .home-tagline {
-        left: 16px;
-        right: auto;
-        bottom: calc(18px + env(safe-area-inset-bottom));
-        font-size: 11.5px;
-        letter-spacing: 0.01em;
-      }
-
-      /* 全局子页容器边距 */
-      .case-container, .chapter-sticky-rail, .dossier-sticky-rail, .index-wrap, .others-wrap, .about-band-inner, .dossier-closing-inner {
-        padding-left: 16px;
-        padding-right: 16px;
-      }
-      .chapter-sticky-rail, .dossier-sticky-rail, .bw-switcher {
-        top: 52px;
-        background-color: rgba(255, 255, 255, 0.92);
-        -webkit-backdrop-filter: blur(12px);
-        backdrop-filter: blur(12px);
-      }
-      html.dark .chapter-sticky-rail,
-      html.dark .dossier-sticky-rail,
-      html.dark .bw-switcher {
-        background-color: rgba(0, 0, 0, 0.88);
-      }
-
-      /* 单列堆叠布局 */
+      .swatch-callout { left: 106px; max-width: calc(50vw - 84px); }
+      .swatch-callout .callout-statement { font-size: 12px; white-space: normal; }
+      .eye-rail { right: 16px; }
+      #themeToggle { left: 16px; bottom: 18px; }
+      .home-tagline { right: 16px; bottom: 18px; font-size: 12px; }
+      .case-container, .chapter-sticky-rail, .dossier-sticky-rail, .index-wrap, .others-wrap, .about-band-inner, .dossier-closing-inner { padding-left: 16px; padding-right: 16px; }
       .case-hero-header, .chapter-header, .atlas-stage, .bw-hero, .bw-strategy-grid, .bw-grid-2, .bw-grid-ratio-0809, .bw-grid-3, .bw-asym-75, .bw-asym-57, .bw-quad-strip, .curation-row, .pos-list.is-two-col,
-      .dossier-mast-grid, .about-profile-grid, .about-strength-row, .work-duties-wrap, .work-duties-list,
-      .atlas-split, .atlas-row, .about-edu-honors-grid, .skills-split-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-      }
-
-      /* 案例详情页窄屏精雕：双列瑞士规格卡 + 高对比策展层次 + 紧凑首屏 */
-      .case-hero-header { padding: 20px 0 24px; gap: 14px; }
+      .dossier-mast-grid, .about-profile-grid, .about-strength-row, .work-trigger, .work-duties-wrap, .work-duties-list,
+      .atlas-split, .atlas-row, .about-edu-honors-grid, .skills-split-grid { grid-template-columns: 1fr; gap: 20px; }
+      /* 窄屏单列：取消显式网格定位，按 标题 → 策展模块 → 信息栏 顺序堆叠 */
       .case-hero-head, .case-hero-body, .case-hero-spec { grid-column: auto; grid-row: auto; }
-      .case-hero-head { margin-bottom: 4px; }
-      .case-kicker { margin-bottom: 10px; font-size: 11px; }
-      .case-main-title { font-size: clamp(23px, 6.2vw, 31px); line-height: 1.24; font-weight: 600; }
-      .curation-row { gap: 8px; padding: 13px 0; }
-      .curation-label-col { flex-direction: row; align-items: center; gap: 8px; }
-      .curation-theme-text {
-        font-size: 15px;
-        line-height: 1.5;
-        padding-left: 11px;
-        border-left: 2.5px solid var(--fg);
-      }
-      .curation-approach-text {
-        font-size: 13.5px;
-        line-height: 1.76;
-        color: var(--fg);
-        opacity: 0.78;
-        text-align: left;
-      }
-
-      /* 规格信息栏升级为紧凑 2 列瑞士期刊参数卡，省下 130px+ 纵向高度 */
-      .spec-table {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        border: 1px solid var(--hairline);
-        background: var(--surface-subtle);
-      }
-      .spec-row {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        padding: 11px 12px;
-        border-bottom: 1px solid var(--hairline);
-        border-right: 1px solid var(--hairline);
-      }
-      .spec-row:nth-child(2n) { border-right: none; }
-      .spec-row.spec-row-top {
-        grid-column: 1 / -1;
-        border-right: none;
-        gap: 7px;
-      }
-      .spec-row:last-child { border-bottom: none; }
-      .spec-label { font-size: 9.5px; letter-spacing: 0.1em; }
-      .spec-val { font-size: 12.5px; font-weight: 500; }
-      .aud-chip { background: var(--bg); }
-
-      .case-key-visual, .case-aligned .case-key-visual { padding: 18px 0 24px; }
-      .chapter-sticky-rail { padding: 8px 16px; }
-      .chapter-tab-btn { font-size: 11.5px; padding: 6px 10px; }
-      .chapter-block, .case-aligned .chapter-block { padding: 36px 0 16px; scroll-margin-top: 98px; }
-      .chapter-block + .chapter-block { margin-top: 24px; }
-      .chapter-header, .case-aligned .chapter-header { gap: 10px; margin-bottom: 20px; }
-      .chapter-title-text { font-size: 20px; font-weight: 500; }
-      .chapter-summary-text { font-size: 13px; line-height: 1.7; }
-      .chapter-rows, .case-aligned .chapter-rows { gap: 24px; }
-      .row-two-col, .case-aligned .row-two-col, .row-three-tall {
-        grid-template-columns: 1fr !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        gap: 22px;
-      }
-      .case-key-visual .plate-card, .row-full .plate-card, .row-single-tall .plate-card {
-        width: 100% !important;
-        max-width: 100% !important;
-      }
-      .plate-caption-bar, .case-aligned .plate-caption-bar {
-        flex-wrap: wrap;
-        gap: 4px 8px;
-        margin-top: 9px;
-        font-size: 12.5px;
-      }
-      .plate-fig-num, .case-aligned .plate-fig-num {
-        width: auto;
-        min-width: auto;
-      }
-      .plate-subdesc, .case-aligned .plate-subdesc {
-        padding-left: 0 !important;
-        text-align: left;
-        line-height: 1.65;
-      }
-
-      /* 案例底部项目切换色带：2×3 精致展陈色卡，触控屏始终清晰可见 */
-      .ribbon-section { margin-top: 48px; }
-      .ribbon-header { padding: 0 16px 10px; flex-wrap: wrap; gap: 8px; }
-      .ribbon-header #ribbonLabel { display: none; }
-      .ribbon-grid { grid-template-columns: repeat(2, 1fr); gap: 2px; background: var(--bg); }
-      .ribbon-cell { height: 92px; padding: 10px; }
-      .ribbon-cell::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.24) 100%);
-        pointer-events: none;
-      }
-      .ribbon-cell:hover { transform: none; }
-      .ribbon-cell .tag-block {
-        position: relative;
-        z-index: 2;
-        opacity: 1 !important;
-        transform: none !important;
-        background: rgba(255, 255, 255, 0.92);
-        color: #111111;
-        font-size: 11.5px;
-        font-weight: 500;
-        padding: 5px 8px;
-        white-space: normal;
-        line-height: 1.28;
-      }
-
-      /* Index 空间映射图谱：等宽 3 段式分段器 + 精装预览卡 + 真实比例地图 */
-      .index-wrap { padding-top: 16px; padding-bottom: 64px; }
-      .atlas-header { gap: 12px; padding-bottom: 14px; }
-      .atlas-modes {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-        width: 100%;
-        padding: 3px;
-        background: var(--surface-subtle);
-        border: 1px solid var(--hairline);
-      }
-      .atlas-mode-btn {
-        justify-content: center;
-        padding: 7px 4px;
-        font-size: 12px;
-        gap: 4px;
-      }
-      .atlas-mode-btn.active {
-        background: var(--bg);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-      }
-      .atlas-mode-btn.active::after { display: none; }
-      .atlas-stage { gap: 20px; padding: 14px 0 10px; }
-      .atlas-canvas { min-height: 0; aspect-ratio: 860 / 560; }
-      .ab-idx { font-size: 8.5px; }
-      .atlas-lineage-bar { gap: 10px; }
-      .atlas-lineage-list {
-        flex-wrap: wrap;
-        width: 100%;
-        gap: 7px 8px;
-      }
-      .atlas-lineage-btn {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 5px 9px;
-        background: var(--surface-subtle);
-        border: 1px solid var(--hairline);
-        font-size: 11.5px;
-      }
-      .atlas-lineage-btn.active {
-        background: var(--fg);
-        color: var(--bg);
-        border-color: var(--fg);
-      }
-      .atlas-editorial {
-        padding: 14px;
-        border: 1px solid var(--hairline);
-        background: var(--surface-subtle);
-        gap: 12px;
-      }
-      .atlas-ed-specs { gap: 10px; }
-      .atlas-ed-foot { flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--hairline); }
-      .atlas-enter-btn { padding: 9px 15px; font-size: 12px; }
-      .atlas-directory { margin-top: 34px; }
-      .index-row { grid-template-columns: 28px 12px minmax(0, 1fr) auto; gap: 10px; padding: 13px 4px; }
-      .index-row > :last-child { white-space: nowrap; }
-      .index-row:hover, .index-row.is-linked { padding-left: 6px; }
-      .index-row .idx-col-hide-sm { display: none !important; }
-
-      /* Others 品牌专题页：等宽双品牌切换器 */
-      .bw-switcher { padding: 0 14px; height: 44px; }
-      .bw-sw-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
-      .bw-sw-btn { justify-content: center; font-size: 12px; }
-      .bw-sw-meta { display: none; }
+      .case-hero-head { margin-bottom: 6px; }
+      .bw-switcher, .bw-interlude { padding: 0 16px; }
       .bw-interlude { padding: 24px 16px; }
+      .bw-sw-meta { display: none; }
       .bw-inner { padding: 0 16px; }
-      .bw-band { padding: 38px 0; }
+      .bw-band { padding: 48px 0; }
       .bw-hero { min-height: auto; }
-      .bw-hero-copy { padding: 26px 16px; gap: 18px; }
-      .bw-hero-media { min-height: 240px; }
-      .bw-hero-media.is-framed { padding: 16px; }
-      .bw-hero-desc, .bw-strat-desc, .bw-sec-sub, .bw-note-v, .bw-spec-col-lead { text-align: left; }
-      .bw-proof-row { gap: 10px; }
-      .bw-proof-num { font-size: 16px; }
-      .bw-pal-grid { grid-template-columns: repeat(2, 1fr); }
-      .bw-shot-matte { padding: 16px; }
-      .bw-closing-cta { margin-bottom: 0; padding: 28px 20px; }
+      .bw-hero-copy { padding: 32px 20px; }
+      .bw-hero-media { min-height: 300px; }
+      .bw-hero-media.is-framed { padding: 20px; }
+      .bw-closing-cta { margin-bottom: 0; }
       .bw-spec-column { padding: 20px 0 0; }
-
-      /* About 个人档案页 */
-      .dossier-rail-inner > span { display: none; }
-      .dossier-masthead { padding: 20px 0 24px; }
-      .dossier-mast-actions { justify-content: flex-start; }
-      .about-band, .about-projects-band { padding: 42px 0; scroll-margin-top: 96px; }
-      .about-band.first-band { padding-top: 26px; }
-      .about-sec-head { margin-bottom: 22px; }
-      .portrait-flip-scene { max-width: 240px; margin: 0 auto 20px; }
-      .about-metrics-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 0 22px; margin-bottom: 24px; }
-      .about-metric-item { padding-left: 10px; gap: 4px; }
-      .about-metric-num { font-size: 26px; }
-      .about-metric-zh { font-size: 12px; }
-      .about-metric-en { font-size: 9.5px; }
-      .about-strength-row { gap: 10px; padding: 18px 0; }
-      .about-strength-row:hover { padding-left: 0; }
-      .work-trigger { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 18px 2px; align-items: start; }
-      .work-trigger:hover { padding-left: 2px; }
-      .work-period { grid-column: 1 / -1; font-size: 11.5px; }
-      .work-plus { align-self: center; }
-      .work-duties-wrap { padding: 4px 0 22px; }
+      .atlas-editorial { padding-left: 0; border-left: none; padding-top: 20px; border-top: 1px solid var(--hairline); }
+      .atlas-canvas { min-height: 360px; }
+      .index-row { grid-template-columns: 32px 14px 1fr auto; gap: 10px; }
+      .index-row .idx-col-hide-sm { display: none; }
       .atlas-preview-sticky { display: none; }
-      .edu-note-item { grid-template-columns: 1fr; gap: 4px; }
-      .honor-row { grid-template-columns: 64px 1fr; gap: 10px; font-size: 12.5px; }
-      .honor-row:hover { padding-left: 4px; }
-      .dossier-closing { padding: 32px 0; }
-
-      /* 页脚：简洁居中 + 底部留白避让主题开关 */
-      .site-footer {
-        padding: 22px 16px calc(54px + env(safe-area-inset-bottom));
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 8px;
-      }
-
-      /* 设计师名片弹窗 */
-      .modal-backdrop { padding: 16px; overflow-y: auto; }
-      .namecard { padding: 26px 20px 22px; border-radius: 26px; }
-      .nc-top-actions { top: 16px; right: 16px; }
-      .nc-avatar { width: 88px; height: 88px; }
-      .nc-name { font-size: 23px; margin-top: 16px; }
-      .nc-role { font-size: 13px; }
-      .nc-stats { margin-top: 22px; }
-      .nc-stat-num { font-size: 17px; }
-      .nc-bottom { margin-top: 22px; gap: 10px; }
-      .nc-email-pill { height: 54px; padding: 0 14px 0 8px; gap: 10px; }
-      .nc-email-icon { width: 38px; height: 38px; }
-      .nc-email-text { font-size: 13px; }
-      .nc-round-btn { width: 58px; height: 58px; border-width: 3px; }
-      .nc-phone-tip { left: auto; right: 0; transform: translateY(4px); }
-      .nc-round-btn:hover .nc-phone-tip,
-      .nc-round-btn.copied .nc-phone-tip { transform: translateY(0); }
-
-      /* 交互图版小组件 */
+      .about-metrics-ledger { grid-template-columns: 1fr; gap: 18px; }
+      .dossier-mast-actions { justify-content: flex-start; }
+      .row-two-col, .row-three-tall { grid-template-columns: 1fr !important; width: 100% !important; max-width: 100% !important; }
+      .case-key-visual .plate-card, .row-full .plate-card, .row-single-tall .plate-card { width: 100% !important; max-width: 100% !important; }
+      .namecard { padding: 28px 22px 24px; border-radius: 28px; }
+      .nc-avatar { width: 92px; height: 92px; }
+      .nc-name { font-size: 24px; }
+      .nc-email-pill { height: 58px; }
+      .nc-round-btn { width: 62px; height: 62px; }
+      .ribbon-grid { grid-template-columns: repeat(2, 1fr); }
+      .case-gallery .ribbon-header { padding-inline: 16px; flex-wrap: wrap; gap: 8px; }
+      .case-gallery #ribbonLabel { white-space: normal; line-height: 1.4; }
+      body:has(.case-gallery) #lightbox { padding-inline: 4vw; }
+      .plate-subdesc { padding-left: 0; }
       .widget-head { padding: 12px 14px; }
       .widget-hint { display: none; }
       .layer-tab-strip { display: flex; overflow-x: auto; scrollbar-width: none; }
       .layer-tab-strip::-webkit-scrollbar { display: none; }
       .layer-tab-btn { flex: 0 0 auto; padding: 10px 12px; }
-      .layer-stage-wrap { padding: 12px 12px 0; }
+      .layer-stage-wrap { padding: 14px 14px 0; }
       .layer-foot { flex-direction: column; align-items: flex-start; gap: 14px; padding: 14px; }
       .layer-thumb-strip { width: 100%; overflow-x: auto; }
       .filmstrip-track { padding: 0 14px 6px; scroll-padding-left: 14px; gap: 12px; }
       .filmstrip-slide { flex: 0 0 88% !important; }
       .filmstrip-rail-wrap { padding: 12px 14px 16px; }
       .filmstrip-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-      /* 全屏灯箱：大触控热区 + 上下分层 + 手势微提示 */
-      #lightbox {
-        padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
-      }
-      #lightbox .tag-block {
-        padding: 8px 12px;
-        font-size: 12px;
-      }
-      #lbImg, #lbVideo {
-        max-width: 96vw !important;
-        max-height: 64vh !important;
-      }
-      .lb-footer {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      .lb-meta {
-        grid-column: 1 / -1;
-        order: -1;
-        max-width: 100%;
-      }
-      .lb-mobile-hint {
-        display: block;
-        margin-top: 6px;
-        font-size: 10.5px;
-        color: rgba(255, 255, 255, 0.45);
-        letter-spacing: 0.04em;
-      }
-      #lbPrevBtn { justify-self: start; }
-      #lbNextBtn { justify-self: end; }
-    }
-
-    @media (max-width: 640px) {
-      #navbar { padding: 0 12px; }
-      #navbar .tag-block { font-size: 11.5px; padding: 5px 7px; }
-      #navbar .nav-right { gap: 4px; }
-      .spine-viewport { padding-left: 14px; }
-      .spine-track { width: 64px; }
-      .spine-row { height: 70px; }
-      .swatch-block { width: 60px; height: 64px; }
-      .swatch-block.neighbor { width: 66px; }
-      .swatch-block.hovered { width: 74px; }
-      .eye-open .swatch-block.neighbor { width: 68px; }
-      .eye-open .swatch-block.hovered { width: 78px; }
-      .mobile-home-spotlight {
-        left: 100px;
-        right: 14px;
-      }
-      .home-tagline .home-tagline-sep,
-      .home-tagline .home-tagline-en { display: none; }
-      .atlas-title { font-size: 15px; }
-      .atlas-count { font-size: 10.5px; }
-      .atlas-ed-title { font-size: 20px; }
-      .bw-display { font-size: 34px; }
-      .bw-display.is-pop { font-size: 38px; }
-      .bw-manifesto { font-size: 18px; margin-top: 16px; }
-      .dossier-main-name { font-size: 32px; }
-      .dossier-en-name { font-size: 11px; letter-spacing: 0.16em; }
     }
   </style>
 </head>
@@ -3249,23 +2599,22 @@
 
   <!-- 全屏高清沉浸灯箱 -->
   <div id="lightbox" onclick="closeLightbox()">
-    <div class="lb-topbar" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;" onclick="event.stopPropagation()">
       <span class="tag-block" id="lbCounter">01 / 01</span>
-      <div class="lb-topbar-right">
+      <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="tag-block" id="lbZoomBtn" onclick="toggleLightboxZoom()">Zoom 1.8×</button>
-        <button type="button" class="tag-block" onclick="closeLightbox()">Close</button>
+        <button type="button" class="tag-block" onclick="closeLightbox()">Close [ESC]</button>
       </div>
     </div>
     <div id="lbStageWrap" onclick="closeLightbox()">
       <img id="lbImg" src="" alt="" onclick="event.stopPropagation(); toggleLightboxZoom();" />
-      <video id="lbVideo" autoplay loop muted playsinline webkit-playsinline="true" style="display:none;max-width:92vw;max-height:76vh;width:auto;height:auto;background:#ffffff;" onclick="event.stopPropagation();" onerror="fallbackMedia(this)"></video>
+      <video id="lbVideo" autoplay loop muted playsinline style="display:none;max-width:92vw;max-height:76vh;width:auto;height:auto;background:#ffffff;" onclick="event.stopPropagation();" onerror="fallbackMedia(this)"></video>
     </div>
-    <div class="lb-footer" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;" onclick="event.stopPropagation()">
       <button type="button" class="tag-block" id="lbPrevBtn" onclick="stepLightbox(-1)">← Prev</button>
-      <div class="lb-meta">
+      <div style="text-align:center;max-width:720px;">
         <div id="lbTitle" style="font-size:13px;font-weight:500;"></div>
         <p id="lbCaption" style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:3px;"></p>
-        <div class="lb-mobile-hint">左右滑动切图 · 轻点缩放</div>
       </div>
       <button type="button" class="tag-block" id="lbNextBtn" onclick="stepLightbox(1)">Next →</button>
     </div>
@@ -3957,7 +3306,6 @@
       if (state.spineRaf) { cancelAnimationFrame(state.spineRaf); state.spineRaf = null; }
       if (state.spineWheelHandler) { window.removeEventListener('wheel', state.spineWheelHandler); state.spineWheelHandler = null; }
       if (state.spineKeyHandler) { window.removeEventListener('keydown', state.spineKeyHandler); state.spineKeyHandler = null; }
-      if (state.spineResizeHandler) { window.removeEventListener('resize', state.spineResizeHandler); state.spineResizeHandler = null; }
       if (state.spinePointerMoveHandler) { window.removeEventListener('pointermove', state.spinePointerMoveHandler); state.spinePointerMoveHandler = null; }
       if (state.spinePointerUpHandler) { window.removeEventListener('pointerup', state.spinePointerUpHandler); state.spinePointerUpHandler = null; }
       state.spineJumpFn = null;
@@ -3989,7 +3337,6 @@
         </button>
 
         ${!isHome ? `
-          <span class="nav-mobile-title">${centerTitle}</span>
           <div class="nav-center">
             <button type="button" class="tag-block" onclick="closeSubpage()">Close</button>
             <span class="tag-block">${centerTitle}</span>
@@ -4010,7 +3357,6 @@
               <button type="button" class="tag-block ${state.route.page === 'about' ? 'active' : ''}" onclick="navigate({page:'about'}, {mode:'staircase'})">About</button>
               <button type="button" class="tag-block" onclick="openContact()">Contact</button>
             </div>
-            <button type="button" class="tag-block nav-mobile-back" onclick="closeSubpage()">← Close</button>
             <button type="button" class="tag-block" onclick="toggleMenu()">
               ${state.menuOpen ? '×' : 'Menu'}
             </button>
@@ -4057,14 +3403,6 @@
             `).join('')}
           </aside>
 
-          <nav class="mobile-disc-strip" id="mobileDiscStrip" aria-label="项目分类筛选">
-            <button type="button" class="mobile-disc-chip ${!state.selectedDiscipline ? 'lit' : ''}" data-disc="" onclick="toggleDiscipline(null)">全部</button>
-            ${DISCIPLINES.map((d) => `
-              <button type="button" class="mobile-disc-chip ${state.selectedDiscipline === d.key ? 'lit' : ''}"
-                data-disc="${d.key}" onclick="toggleDiscipline('${d.key}')">${d.zh} ${discCounts[d.key] || 0}</button>
-            `).join('')}
-          </nav>
-
           <div class="eye-rail">
             <button type="button" id="eyeToggleBtn" class="eye-btn ${state.eyeOpen ? 'open' : ''}" onclick="toggleEye()" title="点击切换色块 / 真实空间实景图" aria-label="切换色块与实景图">
               ${eyeSvg()}
@@ -4082,7 +3420,7 @@
                       <span class="swatch-edge" style="background-color:${project.swatchColor};"></span>
                     </div>
                   </button>
-                  <div class="swatch-callout" onclick="openProjectBySlug('${project.slug}', this.previousElementSibling)">
+                  <div class="swatch-callout">
                     <span class="tag-block callout-title">
                       ${project.title} · ${project.displayYear || project.year || ''}
                     </span>
@@ -4093,30 +3431,10 @@
             </div>
           </div>
 
-          <aside class="mobile-home-spotlight" id="mobileHomeSpotlight" aria-label="当前聚焦项目预览">
-            <div class="mhs-media">
-              <img id="mhsImg" src="" alt="" onerror="fallbackMedia(this)" />
-              <span class="mhs-accent-bar" id="mhsAccent"></span>
-              <span class="mhs-index-pill" id="mhsIndex">01</span>
-            </div>
-            <div class="mhs-body">
-              <div class="mhs-kicker">
-                <span id="mhsCat">空间展陈</span>
-                <span id="mhsYear">2026</span>
-              </div>
-              <div class="mhs-title" id="mhsTitle"></div>
-              <div class="mhs-en" id="mhsEn"></div>
-              <div class="mhs-foot">
-                <span class="mhs-meta" id="mhsMeta">上下滑动切换项目</span>
-                <span class="mhs-cta">进入案例 ↗</span>
-              </div>
-            </div>
-          </aside>
-
           <div class="home-tagline">
             <span>${PROFILE.name}</span>
-            <span class="home-tagline-sep" style="opacity:0.45;">/</span>
-            <span class="home-tagline-en">${PROFILE.tagline}</span>
+            <span style="opacity:0.45;">/</span>
+            <span>${PROFILE.tagline}</span>
           </div>
         </main>
       `;
@@ -4126,9 +3444,8 @@
       const rows = Array.from(document.querySelectorAll('.spine-row'));
       const blocks = rows.map(r => r.querySelector('.swatch-block'));
 
-      let itemH = Math.round(rows[0]?.getBoundingClientRect().height) || 92;
-      let cycleH = base.length * itemH;
-      const isNarrowViewport = () => window.innerWidth <= 960;
+      const itemH = 92;
+      const cycleH = base.length * itemH;
       // 柔和恒定的自动滚动速度（px/s），无论 60Hz / 120Hz 屏幕速率完全一致
       const AUTO_SPEED = 32;
 
@@ -4143,20 +3460,13 @@
       // 稳态起始于中段（-cycleH），上下均保留完整 1 轮循环缓冲
       let currentY = needsEntrance ? window.innerHeight : -cycleH;
       let jumpTargetY = null; // 点击左侧学科筛选时短暂平滑定位到目标项目
-      let wheelTarget = 0;    // 鼠标滚轮 / 手指滑动快速选择项目时的阻尼位移队列
+      let wheelTarget = 0;    // 鼠标滚轮快速选择项目时的阻尼位移队列
       let wheelActiveUntil = 0;
       let wheelHoverActive = false;
       let lastFrameTs = performance.now();
-      let speedFactor = 1;    // 0（悬停/滚轮/触控暂停）↔ 1（正常自动匀速）
+      let speedFactor = 1;    // 0（悬停/滚轮暂停）↔ 1（正常自动匀速）
       let pointerOverSpine = false;
       let lastPointerY = window.innerHeight * 0.5;
-      let touchDragging = false;
-      let touchStartY = 0;
-      let touchLastY = 0;
-      let touchLastTs = 0;
-      let touchVelocity = 0;
-      let touchMovedDist = 0;
-      let suppressClickUntil = 0;
 
       function finishOpeningRise() {
         if (openingPhase === 'done') return;
@@ -4166,37 +3476,6 @@
         while (currentY > -cycleH) currentY -= cycleH;
         lastFrameTs = performance.now();
         track.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`;
-      }
-
-      function updateMobileSpotlight(proj) {
-        const card = document.getElementById('mobileHomeSpotlight');
-        if (!card || !proj) return;
-        const img = document.getElementById('mhsImg');
-        const accent = document.getElementById('mhsAccent');
-        const idxEl = document.getElementById('mhsIndex');
-        const catEl = document.getElementById('mhsCat');
-        const yearEl = document.getElementById('mhsYear');
-        const titleEl = document.getElementById('mhsTitle');
-        const enEl = document.getElementById('mhsEn');
-        const metaEl = document.getElementById('mhsMeta');
-        const nextSrc = proj.previewSrc || proj.heroSrc || proj.thumbSrc || '';
-        if (img && img.getAttribute('src') !== nextSrc) {
-          img.dataset.cdnFallbackDone = '';
-          img.src = nextSrc;
-          img.alt = proj.title || '';
-        }
-        if (accent) accent.style.backgroundColor = proj.swatchColor || '#a9a7a2';
-        if (idxEl) idxEl.textContent = proj.isOthersEntry ? 'OTHERS' : (proj.index || '01');
-        if (catEl) catEl.textContent = proj.categoryName || proj.discipline || '空间视觉';
-        if (yearEl) yearEl.textContent = proj.displayYear || proj.year || '';
-        if (titleEl) titleEl.textContent = proj.title || '';
-        if (enEl) enEl.textContent = proj.displayEn || proj.subtitle || '';
-        const platesCount = (proj.gallery && proj.gallery.length) ? `${proj.gallery.length}P` : '';
-        const loc = (proj.location || '').split(/[·/]/)[0].trim();
-        const metaParts = [loc, proj.scale, platesCount].filter(Boolean);
-        if (metaEl) metaEl.textContent = metaParts.join(' · ') || '滑动左侧色块切换';
-        card.onclick = () => openProjectBySlug(proj.slug);
-        card.classList.add('ready');
       }
 
       function updateHoverVisuals(activeUid) {
@@ -4222,10 +3501,6 @@
           const lit = (activeProj && activeProj.discipline === k) || state.selectedDiscipline === k;
           btn.classList.toggle('lit', Boolean(lit));
         });
-
-        if (activeProj && isNarrowViewport()) {
-          updateMobileSpotlight(activeProj);
-        }
       }
 
       function getUidAtScreenY(screenY) {
@@ -4233,91 +3508,25 @@
         return Math.max(0, Math.min(items.length - 1, raw));
       }
 
-      // 悬停在彩色条上时优雅减速暂停并展开项目信息，移开后自动恢复匀速滚动（仅限桌面非触控）
+      // 悬停在彩色条上时优雅减速暂停并展开项目信息，移开后自动恢复匀速滚动
       track.addEventListener('mouseenter', (e) => {
-        if (isNarrowViewport()) return;
         pointerOverSpine = true;
         lastPointerY = e.clientY;
         if (openingPhase === 'done') updateHoverVisuals(getUidAtScreenY(lastPointerY));
       });
       track.addEventListener('mousemove', (e) => {
-        if (isNarrowViewport()) return;
         pointerOverSpine = true;
         lastPointerY = e.clientY;
         if (openingPhase === 'done') updateHoverVisuals(getUidAtScreenY(lastPointerY));
       });
       track.addEventListener('mouseleave', () => {
-        if (isNarrowViewport()) return;
         pointerOverSpine = false;
         updateHoverVisuals(null);
       });
 
-      // 移动端手指上下拖动脊柱 + 惯性滑动，停止滑动后自动恢复柔和匀速滚动
-      stageEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        if (e.target && e.target.closest('.mobile-disc-strip, .eye-rail')) return;
-        if (openingPhase === 'waiting') return;
-        if (openingPhase === 'rising') finishOpeningRise();
-        touchDragging = true;
-        jumpTargetY = null;
-        wheelTarget = 0;
-        touchStartY = e.touches[0].clientY;
-        touchLastY = touchStartY;
-        touchLastTs = performance.now();
-        touchVelocity = 0;
-        touchMovedDist = 0;
-      }, { passive: true });
-
-      stageEl.addEventListener('touchmove', (e) => {
-        if (!touchDragging || !e.touches || e.touches.length !== 1) return;
-        const y = e.touches[0].clientY;
-        const dy = y - touchLastY;
-        const nowTs = performance.now();
-        const dtMs = Math.max(8, nowTs - touchLastTs);
-        touchMovedDist += Math.abs(dy);
-        if (touchMovedDist > 6) {
-          e.preventDefault();
-          currentY += dy;
-          touchVelocity = (dy / dtMs) * 16; // px per 16ms frame
-          wheelActiveUntil = nowTs + 950;
-        }
-        touchLastY = y;
-        touchLastTs = nowTs;
-      }, { passive: false });
-
-      stageEl.addEventListener('touchend', () => {
-        if (!touchDragging) return;
-        touchDragging = false;
-        if (touchMovedDist > 8) {
-          suppressClickUntil = performance.now() + 260;
-          wheelTarget += Math.max(-900, Math.min(900, touchVelocity * 14));
-          wheelActiveUntil = performance.now() + 1100;
-        }
-      }, { passive: true });
-
-      stageEl.addEventListener('click', (e) => {
-        if (performance.now() < suppressClickUntil) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }, true);
-
-      // 视口尺寸变化时动态同步行高，确保 3 段无缝循环永不错位
-      state.spineResizeHandler = () => {
-        const nextH = Math.round(rows[0]?.getBoundingClientRect().height) || 92;
-        if (nextH !== itemH) {
-          const ratio = currentY / (cycleH || 1);
-          itemH = nextH;
-          cycleH = base.length * itemH;
-          currentY = ratio * cycleH;
-        }
-      };
-      window.addEventListener('resize', state.spineResizeHandler);
-
-      if (isNarrowViewport()) preloadIndexPreviews();
       if (!needsEntrance) {
         state.hoveredUid = -1;
-        updateHoverVisuals(isNarrowViewport() ? getUidAtScreenY(window.innerHeight * 0.48) : null);
+        updateHoverVisuals(null);
       }
 
       state.unlockSpineEntrance = () => {
@@ -4330,7 +3539,7 @@
 
       state.spineJumpFn = (baseIndex) => {
         finishOpeningRise();
-        const centerOffset = window.innerHeight * 0.48 - itemH / 2;
+        const centerOffset = window.innerHeight / 2 - itemH / 2;
         const targetUid = base.length + baseIndex;
         jumpTargetY = centerOffset - targetUid * itemH;
       };
@@ -4350,9 +3559,7 @@
           track.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`;
 
           const visibleCount = Math.min(blocks.length, Math.ceil(window.innerHeight / itemH) + 3);
-          const maxScaleX = isNarrowViewport()
-            ? Math.min(2.6, Math.max(1.5, (window.innerWidth * 0.56) / itemH))
-            : Math.min(4.9, Math.max(2.2, (window.innerWidth * 0.78) / 92));
+          const maxScaleX = Math.min(4.9, Math.max(2.2, (window.innerWidth * 0.78) / 92));
           const maxExtra = maxScaleX - 1;
           let anyWaveActive = p < 1;
 
@@ -4381,15 +3588,15 @@
               currentY = jumpTargetY;
               jumpTargetY = null;
             }
-          } else if (!touchDragging) {
-            // 1. 鼠标滚轮 / 手指惯性快速选项目：弹性阻尼丝滑追随
+          } else {
+            // 1. 鼠标滚轮快速选项目：弹性阻尼丝滑追随
             if (Math.abs(wheelTarget) > 0.05) {
-              const step = wheelTarget * Math.min(1, dt * 10.5);
+              const step = wheelTarget * Math.min(1, dt * 11);
               currentY += step;
               wheelTarget -= step;
               if (Math.abs(wheelTarget) < 0.05) wheelTarget = 0;
             }
-            // 2. 自动柔和滚动：悬停或滚轮/触控操作时平缓让位，静置后自动丝滑恢复匀速流动
+            // 2. 自动柔和滚动：悬停或滚轮操作时平缓让位，静置后自动丝滑恢复匀速流动
             const wheelBusy = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.05;
             const targetFactor = (pointerOverSpine || wheelBusy) ? 0 : 1;
             speedFactor += (targetFactor - speedFactor) * Math.min(1, dt * 6.5);
@@ -4409,22 +3616,17 @@
 
           track.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`;
 
-          // 手机端：始终自动点亮并展开屏幕中央的项目色块与名称，手指滑动或自动流动都能一眼看清当前项目
-          if (isNarrowViewport()) {
-            updateHoverVisuals(getUidAtScreenY(window.innerHeight * 0.48));
-          } else {
-            // 桌面端：滚轮快速选择期间实时高亮并展开指针下（或屏幕垂直中心）的项目色块与浮签
-            const wheelFocused = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.2;
-            if (wheelFocused) {
-              wheelHoverActive = true;
-              updateHoverVisuals(getUidAtScreenY(pointerOverSpine ? lastPointerY : window.innerHeight * 0.5));
-            } else if (wheelHoverActive) {
-              wheelHoverActive = false;
-              if (pointerOverSpine) updateHoverVisuals(getUidAtScreenY(lastPointerY));
-              else updateHoverVisuals(null);
-            } else if (pointerOverSpine && speedFactor > 0.01) {
-              updateHoverVisuals(getUidAtScreenY(lastPointerY));
-            }
+          // 滚轮快速选择期间：实时高亮并展开指针下（或屏幕垂直中心）的项目色块与浮签
+          const wheelFocused = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.2;
+          if (wheelFocused) {
+            wheelHoverActive = true;
+            updateHoverVisuals(getUidAtScreenY(pointerOverSpine ? lastPointerY : window.innerHeight * 0.5));
+          } else if (wheelHoverActive) {
+            wheelHoverActive = false;
+            if (pointerOverSpine) updateHoverVisuals(getUidAtScreenY(lastPointerY));
+            else updateHoverVisuals(null);
+          } else if (pointerOverSpine && speedFactor > 0.01) {
+            updateHoverVisuals(getUidAtScreenY(lastPointerY));
           }
         }
         state.spineRaf = requestAnimationFrame(tick);
@@ -4453,13 +3655,9 @@
     }
 
     function toggleDiscipline(key) {
-      state.selectedDiscipline = (!key || state.selectedDiscipline === key) ? null : key;
+      state.selectedDiscipline = state.selectedDiscipline === key ? null : key;
       document.querySelectorAll('.discipline-btn').forEach((btn) => {
         btn.classList.toggle('lit', state.selectedDiscipline === btn.dataset.disc);
-      });
-      document.querySelectorAll('.mobile-disc-chip').forEach((btn) => {
-        const d = btn.dataset.disc || null;
-        btn.classList.toggle('lit', state.selectedDiscipline === d);
       });
       document.querySelectorAll('.spine-row').forEach((row) => {
         const proj = state.spineList.find(p => p.slug === row.dataset.slug);
@@ -5150,7 +4348,7 @@
                           style="left:${(pos.x / 860 * 100).toFixed(3)}%;top:${(pos.y / 560 * 100).toFixed(3)}%;width:${(pos.w / 860 * 100).toFixed(3)}%;height:${(pos.h / 560 * 100).toFixed(3)}%;background:${p.swatchColor};color:${p.ink};"
                           onmouseenter="hoverIndexProject('${p.slug}', true)"
                           onmouseleave="clearAtlasTrace()"
-                          onclick="handleAtlasBlockClick('${p.slug}', this)"
+                          onclick="openProjectBySlug('${p.slug}', this)"
                           aria-label="${p.index} ${p.title}">
                           <span class="ab-photo"><img src="${p.thumbSrc}" alt="" loading="lazy" /></span>
                           <span class="ab-edge" style="background:${p.swatchColor};"></span>
@@ -5280,14 +4478,6 @@
     }
 
     function setIndexView(v) { applyAtlasMode(v); }
-    function handleAtlasBlockClick(slug, el) {
-      // 移动端无悬停状态：首次轻点先高亮并切换下方建筑画册预览卡，再次点击同一色块或点「进入完整案例」即跳转
-      if (window.innerWidth <= 960 && state.indexHoverSlug !== slug) {
-        hoverIndexProject(slug, false);
-        return;
-      }
-      openProjectBySlug(slug, el);
-    }
     function setIndexSort(s) { state.indexSort = s; renderIndex(); }
     function setIndexFilter(f) {
       if (f === 'All') state.mapLock = null;
@@ -6195,7 +5385,7 @@
                 const kvAr = (keyVisual.w && keyVisual.h) ? (keyVisual.w / keyVisual.h) : (Number(keyVisual.ratio) || 1.78);
                 const kvDims = (keyVisual.w && keyVisual.h) ? ` width="${keyVisual.w}" height="${keyVisual.h}"` : '';
                 const kvMediaHtml = isVideo
-                  ? `<video src="${keyVisual.src}"${keyVisual.poster ? ` poster="${keyVisual.poster}"` : ''} autoplay loop muted playsinline webkit-playsinline="true" preload="auto"${kvDims} onerror="fallbackMedia(this)" style="width:100%;height:auto;display:block;"></video>`
+                  ? `<video src="${keyVisual.src}"${keyVisual.poster ? ` poster="${keyVisual.poster}"` : ''} autoplay loop muted playsinline preload="auto"${kvDims} onerror="fallbackMedia(this)" style="width:100%;height:auto;display:block;"></video>`
                   : `<img src="${keyVisual.src}" alt="${keyVisual.title}"${kvDims} decoding="async" onerror="fallbackMedia(this)" />`;
                 return `
                   <section class="case-key-visual stagger-in" style="animation-delay:0.14s;">
@@ -6303,11 +5493,7 @@
     function updateActiveChapterTab(num) {
       state.activeChapterNum = num;
       document.querySelectorAll('.chapter-tab-btn').forEach(btn => {
-        const isAct = btn.dataset.ch === num;
-        btn.classList.toggle('active', isAct);
-        if (isAct && window.innerWidth <= 960) {
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        btn.classList.toggle('active', btn.dataset.ch === num);
       });
     }
 
@@ -7523,11 +6709,7 @@
 
     function updateActiveDossierTab(id) {
       document.querySelectorAll('[data-dossier-tab]').forEach(btn => {
-        const isAct = btn.dataset.dossierTab === id;
-        btn.classList.toggle('active', isAct);
-        if (isAct && window.innerWidth <= 960) {
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        btn.classList.toggle('active', btn.dataset.dossierTab === id);
       });
     }
 
@@ -7701,27 +6883,6 @@
       document.documentElement.classList.toggle('dark', state.isDark);
     });
     document.getElementById('contactModal').addEventListener('click', closeContact);
-    // 全屏灯箱移动端左右轻扫切图手势（未放大状态下生效）
-    (function bindLightboxSwipe() {
-      const wrap = document.getElementById('lbStageWrap');
-      if (!wrap) return;
-      let sx = 0, sy = 0, tracking = false;
-      wrap.addEventListener('touchstart', (e) => {
-        if (state.lightboxZoomed || !e.touches || e.touches.length !== 1) return;
-        tracking = true;
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-      }, { passive: true });
-      wrap.addEventListener('touchend', (e) => {
-        if (!tracking || state.lightboxZoomed || !e.changedTouches || !e.changedTouches.length) return;
-        tracking = false;
-        const dx = e.changedTouches[0].clientX - sx;
-        const dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          stepLightbox(dx < 0 ? 1 : -1);
-        }
-      }, { passive: true });
-    })();
     window.addEventListener('hashchange', () => {
       if (state.suppressHashRender) {
         state.suppressHashRender = false;
