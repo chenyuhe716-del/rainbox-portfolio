@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <title>RAIN.BOX — 陈雨荷 CHEN YUHE | Spatial Visual &amp; Exhibition Design</title>
@@ -37,8 +37,11 @@
       font-family: "Inter", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: clip;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
+    #app { overflow-x: clip; }
 
     button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
     button:focus:not(:focus-visible) { outline: none; }
@@ -331,7 +334,15 @@
     html.dark #themeToggle .inner-sq { background-color: #ffffff; }
 
     /* ================= 首页：100vh Seventeen 空间剧场 ================= */
-    .home-stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; user-select: none; }
+    .home-stage { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; user-select: none; touch-action: none; }
+
+    /* 移动端顶部可横滑分类筛选条（桌面端隐藏，由左侧 disciplines-rail 承担） */
+    .mobile-disc-strip {
+      display: none;
+    }
+    .nav-mobile-back {
+      display: none;
+    }
 
     .disciplines-rail {
       position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 30;
@@ -2413,63 +2424,440 @@
     body:has(.case-gallery) #lbStageWrap { align-items: flex-start; justify-content: flex-start; }
     body:has(.case-gallery) #lbImg { flex: none; margin: auto; }
 
+    .lb-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .lb-topbar-right {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .lb-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .lb-meta {
+      text-align: center; max-width: 720px; flex: 1; min-width: 0;
+    }
+
+    @media (hover: none) {
+      .media-frame .zoom-hint,
+      .layer-stage .zoom-hint,
+      .filmstrip-frame .zoom-hint,
+      .bw-zoom-pill { display: none !important; }
+      .media-frame:hover img,
+      .bw-shot:hover img,
+      .bw-hero-media:hover img,
+      .atlas-ed-media:hover img { transform: none; }
+    }
+
     @media (max-width: 960px) {
-      #navbar { padding: 0 16px; }
+      #navbar {
+        height: 52px;
+        padding: 0 14px;
+        gap: 8px;
+        background-color: var(--bg);
+      }
+      .page-wrap { padding-top: 52px; }
+      #readingProgress { top: 52px; }
       .disciplines-rail, .eye-label, .nav-center, .doodle-float { display: none; }
-      .swatch-callout { left: 106px; max-width: calc(50vw - 84px); }
-      .swatch-callout .callout-statement { font-size: 12px; white-space: normal; }
-      .eye-rail { right: 16px; }
-      #themeToggle { left: 16px; bottom: 18px; }
-      .home-tagline { right: 16px; bottom: 18px; font-size: 12px; }
-      .case-container, .chapter-sticky-rail, .dossier-sticky-rail, .index-wrap, .others-wrap, .about-band-inner, .dossier-closing-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-mobile-back { display: inline-flex; }
+
+      /* 子页 Menu 展开改为全宽整行下拉条，彻底防止 5 个按钮撑爆顶栏 */
+      #navbar.subpage .inline-menu-items {
+        position: fixed;
+        top: 52px;
+        left: 0;
+        right: 0;
+        z-index: 59;
+        max-width: none;
+        background-color: var(--bg);
+        border-bottom: 1px solid var(--hairline);
+        padding: 0 14px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+        max-height: 0;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+        transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, padding 0.24s ease;
+      }
+      #navbar.subpage .inline-menu-items.open {
+        max-width: none;
+        max-height: 140px;
+        opacity: 1;
+        pointer-events: auto;
+        padding: 12px 14px;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      }
+
+      /* 移动端首页顶部分类横滑筛选条（紧贴 52px 顶栏，消除 2px 缝隙） */
+      .mobile-disc-strip {
+        position: fixed;
+        top: 52px;
+        left: 0;
+        right: 0;
+        z-index: 35;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        background: linear-gradient(180deg, var(--bg) 78%, rgba(255, 255, 255, 0) 100%);
+      }
+      html.dark .mobile-disc-strip {
+        background: linear-gradient(180deg, var(--bg) 78%, rgba(0, 0, 0, 0) 100%);
+      }
+      .mobile-disc-strip::-webkit-scrollbar { display: none; }
+      .mobile-disc-chip {
+        flex: 0 0 auto;
+        font-size: 11.5px;
+        line-height: 1;
+        padding: 6px 9px;
+        border: 1px solid var(--hairline);
+        background: var(--bg);
+        color: var(--muted);
+        white-space: nowrap;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+      .mobile-disc-chip.lit {
+        background: var(--fg);
+        color: var(--bg);
+        border-color: var(--fg);
+        font-weight: 500;
+      }
+
+      /* 移动端首页脊柱左移对齐，右侧完整留给当前居中项目名称与简介，零遮挡 */
+      .spine-viewport {
+        justify-content: flex-start;
+        padding-left: 16%;
+      }
+      .spine-track { width: 84px; }
+      .spine-row { height: 84px; }
+      .swatch-block { width: 82px; height: 82px; }
+      .swatch-block.neighbor { width: 92px; transform: translateX(0); }
+      .swatch-block.hovered { width: 106px; transform: translateX(0); }
+      .eye-open .swatch-block.neighbor { width: 96px; transform: translateX(0); }
+      .eye-open .swatch-block.hovered { width: 122px; transform: translateX(0); }
+      .swatch-callout {
+        left: 116px;
+        width: calc(84vw - 134px);
+        max-width: calc(84vw - 134px);
+      }
+      .spine-row.is-hovered .swatch-callout {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      .eye-open .swatch-callout {
+        left: 132px;
+        width: calc(84vw - 150px);
+        max-width: calc(84vw - 150px);
+      }
+      .swatch-callout .callout-title {
+        font-size: 13px;
+        white-space: normal;
+        line-height: 1.3;
+        text-align: left;
+      }
+      .swatch-callout .callout-statement {
+        font-size: 11.5px;
+        white-space: normal;
+        line-height: 1.35;
+      }
+
+      /* 首页顶底柔和渐隐层，彻底防止脊柱色块透到 RB Logo 或底栏背后 */
+      .home-stage::before {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 98px;
+        background: linear-gradient(180deg, var(--bg) 82%, rgba(255, 255, 255, 0) 100%);
+        pointer-events: none;
+        z-index: 25;
+      }
+      html.dark .home-stage::before {
+        background: linear-gradient(180deg, var(--bg) 82%, rgba(0, 0, 0, 0) 100%);
+      }
+      .home-stage::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(52px + env(safe-area-inset-bottom));
+        background: linear-gradient(0deg, var(--bg) 68%, rgba(255, 255, 255, 0) 100%);
+        pointer-events: none;
+        z-index: 25;
+      }
+      html.dark .home-stage::after {
+        background: linear-gradient(0deg, var(--bg) 68%, rgba(0, 0, 0, 0) 100%);
+      }
+
+      /* 睁眼切换按钮与主题开关移至右下安全区，左栏全页面零遮挡 */
+      .eye-rail {
+        right: 16px;
+        top: auto;
+        bottom: calc(56px + env(safe-area-inset-bottom));
+        transform: none !important;
+      }
+      .eye-btn {
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        padding: 7px 9px;
+      }
+      .seventeen-eye { width: 32px; height: 22px; }
+      #themeToggle {
+        left: auto;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      .home-tagline {
+        left: 16px;
+        right: auto;
+        bottom: calc(17px + env(safe-area-inset-bottom));
+        font-size: 12px;
+      }
+
+      /* 全局子页容器边距 */
+      .case-container, .chapter-sticky-rail, .dossier-sticky-rail, .index-wrap, .others-wrap, .about-band-inner, .dossier-closing-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .chapter-sticky-rail, .dossier-sticky-rail, .bw-switcher { top: 52px; }
+
+      /* 单列堆叠布局 */
       .case-hero-header, .chapter-header, .atlas-stage, .bw-hero, .bw-strategy-grid, .bw-grid-2, .bw-grid-ratio-0809, .bw-grid-3, .bw-asym-75, .bw-asym-57, .bw-quad-strip, .curation-row, .pos-list.is-two-col,
-      .dossier-mast-grid, .about-profile-grid, .about-strength-row, .work-trigger, .work-duties-wrap, .work-duties-list,
-      .atlas-split, .atlas-row, .about-edu-honors-grid, .skills-split-grid { grid-template-columns: 1fr; gap: 20px; }
-      /* 窄屏单列：取消显式网格定位，按 标题 → 策展模块 → 信息栏 顺序堆叠 */
+      .dossier-mast-grid, .about-profile-grid, .about-strength-row, .work-duties-wrap, .work-duties-list,
+      .atlas-split, .atlas-row, .about-edu-honors-grid, .skills-split-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      /* 案例详情页窄屏优化：紧凑首屏 + 修正严格对齐模式的左缩进残留 */
+      .case-hero-header { padding: 24px 0 28px; }
       .case-hero-head, .case-hero-body, .case-hero-spec { grid-column: auto; grid-row: auto; }
-      .case-hero-head { margin-bottom: 6px; }
-      .bw-switcher, .bw-interlude { padding: 0 16px; }
-      .bw-interlude { padding: 24px 16px; }
-      .bw-sw-meta { display: none; }
-      .bw-inner { padding: 0 16px; }
-      .bw-band { padding: 48px 0; }
-      .bw-hero { min-height: auto; }
-      .bw-hero-copy { padding: 32px 20px; }
-      .bw-hero-media { min-height: 300px; }
-      .bw-hero-media.is-framed { padding: 20px; }
-      .bw-closing-cta { margin-bottom: 0; }
-      .bw-spec-column { padding: 20px 0 0; }
-      .atlas-editorial { padding-left: 0; border-left: none; padding-top: 20px; border-top: 1px solid var(--hairline); }
-      .atlas-canvas { min-height: 360px; }
-      .index-row { grid-template-columns: 32px 14px 1fr auto; gap: 10px; }
-      .index-row .idx-col-hide-sm { display: none; }
-      .atlas-preview-sticky { display: none; }
-      .about-metrics-ledger { grid-template-columns: 1fr; gap: 18px; }
-      .dossier-mast-actions { justify-content: flex-start; }
-      .row-two-col, .row-three-tall { grid-template-columns: 1fr !important; width: 100% !important; max-width: 100% !important; }
-      .case-key-visual .plate-card, .row-full .plate-card, .row-single-tall .plate-card { width: 100% !important; max-width: 100% !important; }
-      .namecard { padding: 28px 22px 24px; border-radius: 28px; }
-      .nc-avatar { width: 92px; height: 92px; }
-      .nc-name { font-size: 24px; }
-      .nc-email-pill { height: 58px; }
-      .nc-round-btn { width: 62px; height: 62px; }
+      .case-hero-head { margin-bottom: 14px; }
+      .case-main-title { font-size: clamp(23px, 6.2vw, 32px); line-height: 1.24; }
+      .curation-row { gap: 8px; padding: 14px 0; }
+      .curation-label-col { flex-direction: row; align-items: center; gap: 8px; }
+      .curation-theme-text { font-size: 15px; line-height: 1.5; }
+      .curation-approach-text { font-size: 13.5px; line-height: 1.78; text-align: left; }
+      .spec-row { grid-template-columns: 78px minmax(0, 1fr); gap: 12px; padding: 10px 0; }
+      .spec-val { font-size: 12.5px; }
+      .case-key-visual, .case-aligned .case-key-visual { padding: 22px 0 28px; }
+      .chapter-block, .case-aligned .chapter-block { padding: 40px 0 18px; scroll-margin-top: 100px; }
+      .chapter-block + .chapter-block { margin-top: 28px; }
+      .chapter-header, .case-aligned .chapter-header { gap: 10px; margin-bottom: 22px; }
+      .chapter-rows, .case-aligned .chapter-rows { gap: 26px; }
+      .row-two-col, .case-aligned .row-two-col, .row-three-tall {
+        grid-template-columns: 1fr !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 24px;
+      }
+      .case-key-visual .plate-card, .row-full .plate-card, .row-single-tall .plate-card {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .plate-caption-bar, .case-aligned .plate-caption-bar {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        margin-top: 9px;
+        font-size: 12.5px;
+      }
+      .plate-fig-num, .case-aligned .plate-fig-num {
+        width: auto;
+        min-width: auto;
+      }
+      .plate-subdesc, .case-aligned .plate-subdesc {
+        padding-left: 0 !important;
+        text-align: left;
+        line-height: 1.65;
+      }
+
+      /* 案例底部项目切换色带：触控屏始终显示项目名称 */
+      .ribbon-section { margin-top: 56px; }
+      .ribbon-header { padding: 0 16px 10px; flex-wrap: wrap; gap: 8px; }
+      .ribbon-header #ribbonLabel { display: none; }
       .ribbon-grid { grid-template-columns: repeat(2, 1fr); }
-      .case-gallery .ribbon-header { padding-inline: 16px; flex-wrap: wrap; gap: 8px; }
-      .case-gallery #ribbonLabel { white-space: normal; line-height: 1.4; }
-      body:has(.case-gallery) #lightbox { padding-inline: 4vw; }
-      .plate-subdesc { padding-left: 0; }
+      .ribbon-cell { height: 96px; padding: 10px; }
+      .ribbon-cell:hover { transform: none; }
+      .ribbon-cell .tag-block {
+        opacity: 1 !important;
+        transform: none !important;
+        font-size: 11.5px;
+        padding: 5px 7px;
+        white-space: normal;
+        line-height: 1.3;
+      }
+
+      /* Index 空间映射图谱：保持 860/560 真实比例避免节点变形重叠 */
+      .index-wrap { padding-top: 16px; padding-bottom: 64px; }
+      .atlas-header { gap: 12px; padding-bottom: 14px; }
+      .atlas-modes { gap: 18px; width: 100%; overflow-x: auto; scrollbar-width: none; }
+      .atlas-modes::-webkit-scrollbar { display: none; }
+      .atlas-stage { gap: 24px; padding: 14px 0 12px; }
+      .atlas-canvas { min-height: 0; aspect-ratio: 860 / 560; }
+      .ab-idx { font-size: 8.5px; }
+      .atlas-lineage-bar { gap: 10px; }
+      .atlas-lineage-list {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 8px 14px;
+      }
+      .atlas-lineage-btn { flex: 0 0 auto; white-space: nowrap; }
+      .atlas-editorial { padding-left: 0; border-left: none; padding-top: 20px; border-top: 1px solid var(--hairline); gap: 14px; }
+      .atlas-ed-specs { gap: 10px; }
+      .atlas-ed-foot { flex-wrap: wrap; }
+      .atlas-directory { margin-top: 38px; }
+      .index-row { grid-template-columns: 28px 12px minmax(0, 1fr) auto; gap: 10px; padding: 13px 4px; }
+      .index-row > :last-child { white-space: nowrap; }
+      .index-row:hover, .index-row.is-linked { padding-left: 6px; }
+      .index-row .idx-col-hide-sm { display: none !important; }
+
+      /* Others 品牌专题页 */
+      .bw-switcher { padding: 0 14px; height: 44px; overflow-x: auto; scrollbar-width: none; }
+      .bw-switcher::-webkit-scrollbar { display: none; }
+      .bw-sw-tabs { gap: 18px; }
+      .bw-sw-meta { display: none; }
+      .bw-interlude { padding: 24px 16px; }
+      .bw-inner { padding: 0 16px; }
+      .bw-band { padding: 40px 0; }
+      .bw-hero { min-height: auto; }
+      .bw-hero-copy { padding: 28px 16px; gap: 20px; }
+      .bw-hero-media { min-height: 250px; }
+      .bw-hero-media.is-framed { padding: 16px; }
+      .bw-hero-desc, .bw-strat-desc, .bw-sec-sub, .bw-note-v, .bw-spec-col-lead { text-align: left; }
+      .bw-proof-row { gap: 10px; }
+      .bw-proof-num { font-size: 16px; }
+      .bw-pal-grid { grid-template-columns: repeat(2, 1fr); }
+      .bw-shot-matte { padding: 16px; }
+      .bw-closing-cta { margin-bottom: 0; padding: 28px 20px; }
+      .bw-spec-column { padding: 20px 0 0; }
+
+      /* About 个人档案页 */
+      .dossier-rail-inner > span { display: none; }
+      .dossier-masthead { padding: 20px 0 24px; }
+      .dossier-mast-actions { justify-content: flex-start; }
+      .about-band, .about-projects-band { padding: 44px 0; scroll-margin-top: 96px; }
+      .about-band.first-band { padding-top: 28px; }
+      .about-sec-head { margin-bottom: 24px; }
+      .portrait-flip-scene { max-width: 244px; margin: 0 auto 20px; }
+      .about-metrics-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 0 22px; margin-bottom: 24px; }
+      .about-metric-item { padding-left: 10px; gap: 4px; }
+      .about-metric-num { font-size: 26px; }
+      .about-metric-zh { font-size: 12px; }
+      .about-metric-en { font-size: 9.5px; }
+      .about-strength-row { gap: 10px; padding: 18px 0; }
+      .about-strength-row:hover { padding-left: 0; }
+      .work-trigger { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 18px 2px; align-items: start; }
+      .work-trigger:hover { padding-left: 2px; }
+      .work-period { grid-column: 1 / -1; font-size: 11.5px; }
+      .work-plus { align-self: center; }
+      .work-duties-wrap { padding: 4px 0 22px; }
+      .atlas-preview-sticky { display: none; }
+      .edu-note-item { grid-template-columns: 1fr; gap: 4px; }
+      .honor-row { grid-template-columns: 64px 1fr; gap: 10px; font-size: 12.5px; }
+      .honor-row:hover { padding-left: 4px; }
+      .dossier-closing { padding: 32px 0; }
+
+      /* 页脚：避免与左下角主题切换方格重叠 */
+      .site-footer {
+        padding: 20px 16px calc(52px + env(safe-area-inset-bottom));
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+      }
+
+      /* 设计师名片弹窗 */
+      .modal-backdrop { padding: 16px; overflow-y: auto; }
+      .namecard { padding: 26px 20px 22px; border-radius: 26px; }
+      .nc-top-actions { top: 16px; right: 16px; }
+      .nc-avatar { width: 88px; height: 88px; }
+      .nc-name { font-size: 23px; margin-top: 16px; }
+      .nc-role { font-size: 13px; }
+      .nc-stats { margin-top: 22px; }
+      .nc-stat-num { font-size: 17px; }
+      .nc-bottom { margin-top: 22px; gap: 10px; }
+      .nc-email-pill { height: 54px; padding: 0 14px 0 8px; gap: 10px; }
+      .nc-email-icon { width: 38px; height: 38px; }
+      .nc-email-text { font-size: 13px; }
+      .nc-round-btn { width: 58px; height: 58px; border-width: 3px; }
+      .nc-phone-tip { left: auto; right: 0; transform: translateY(4px); }
+      .nc-round-btn:hover .nc-phone-tip,
+      .nc-round-btn.copied .nc-phone-tip { transform: translateY(0); }
+
+      /* 交互图版小组件 */
       .widget-head { padding: 12px 14px; }
       .widget-hint { display: none; }
       .layer-tab-strip { display: flex; overflow-x: auto; scrollbar-width: none; }
       .layer-tab-strip::-webkit-scrollbar { display: none; }
       .layer-tab-btn { flex: 0 0 auto; padding: 10px 12px; }
-      .layer-stage-wrap { padding: 14px 14px 0; }
+      .layer-stage-wrap { padding: 12px 12px 0; }
       .layer-foot { flex-direction: column; align-items: flex-start; gap: 14px; padding: 14px; }
       .layer-thumb-strip { width: 100%; overflow-x: auto; }
       .filmstrip-track { padding: 0 14px 6px; scroll-padding-left: 14px; gap: 12px; }
       .filmstrip-slide { flex: 0 0 88% !important; }
       .filmstrip-rail-wrap { padding: 12px 14px 16px; }
       .filmstrip-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      /* 全屏灯箱：移动端上下分层，彻底避免标题挤成竖排 */
+      #lightbox {
+        padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+      }
+      #lbImg, #lbVideo {
+        max-width: 96vw !important;
+        max-height: 66vh !important;
+      }
+      .lb-footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .lb-meta {
+        grid-column: 1 / -1;
+        order: -1;
+        max-width: 100%;
+      }
+      #lbPrevBtn { justify-self: start; }
+      #lbNextBtn { justify-self: end; }
+    }
+
+    @media (max-width: 640px) {
+      #navbar { padding: 0 12px; }
+      #navbar .tag-block { font-size: 11.5px; padding: 5px 7px; }
+      #navbar .nav-right { gap: 4px; }
+      .spine-viewport { padding-left: 16px; }
+      .spine-track { width: 76px; }
+      .spine-row { height: 76px; }
+      .swatch-block { width: 74px; height: 74px; }
+      .swatch-block.neighbor { width: 82px; }
+      .swatch-block.hovered { width: 92px; }
+      .eye-open .swatch-block.neighbor { width: 86px; }
+      .eye-open .swatch-block.hovered { width: 108px; }
+      .swatch-callout {
+        left: 102px;
+        width: calc(100vw - 126px);
+        max-width: calc(100vw - 126px);
+      }
+      .eye-open .swatch-callout {
+        left: 118px;
+        width: calc(100vw - 142px);
+        max-width: calc(100vw - 142px);
+      }
+      .home-tagline .home-tagline-sep,
+      .home-tagline .home-tagline-en { display: none; }
+      .atlas-title { font-size: 15px; }
+      .atlas-count { font-size: 10.5px; }
+      .atlas-ed-title { font-size: 20px; }
+      .bw-display { font-size: 34px; }
+      .bw-display.is-pop { font-size: 38px; }
+      .bw-manifesto { font-size: 18px; margin-top: 16px; }
+      .dossier-main-name { font-size: 32px; }
+      .dossier-en-name { font-size: 11px; letter-spacing: 0.16em; }
     }
   </style>
 </head>
@@ -2599,20 +2987,20 @@
 
   <!-- 全屏高清沉浸灯箱 -->
   <div id="lightbox" onclick="closeLightbox()">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;" onclick="event.stopPropagation()">
+    <div class="lb-topbar" onclick="event.stopPropagation()">
       <span class="tag-block" id="lbCounter">01 / 01</span>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <div class="lb-topbar-right">
         <button type="button" class="tag-block" id="lbZoomBtn" onclick="toggleLightboxZoom()">Zoom 1.8×</button>
-        <button type="button" class="tag-block" onclick="closeLightbox()">Close [ESC]</button>
+        <button type="button" class="tag-block" onclick="closeLightbox()">Close</button>
       </div>
     </div>
     <div id="lbStageWrap" onclick="closeLightbox()">
       <img id="lbImg" src="" alt="" onclick="event.stopPropagation(); toggleLightboxZoom();" />
-      <video id="lbVideo" autoplay loop muted playsinline style="display:none;max-width:92vw;max-height:76vh;width:auto;height:auto;background:#ffffff;" onclick="event.stopPropagation();" onerror="fallbackMedia(this)"></video>
+      <video id="lbVideo" autoplay loop muted playsinline webkit-playsinline="true" style="display:none;max-width:92vw;max-height:76vh;width:auto;height:auto;background:#ffffff;" onclick="event.stopPropagation();" onerror="fallbackMedia(this)"></video>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;" onclick="event.stopPropagation()">
+    <div class="lb-footer" onclick="event.stopPropagation()">
       <button type="button" class="tag-block" id="lbPrevBtn" onclick="stepLightbox(-1)">← Prev</button>
-      <div style="text-align:center;max-width:720px;">
+      <div class="lb-meta">
         <div id="lbTitle" style="font-size:13px;font-weight:500;"></div>
         <p id="lbCaption" style="font-size:12px;color:rgba(255,255,255,0.75);margin-top:3px;"></p>
       </div>
@@ -3306,6 +3694,7 @@
       if (state.spineRaf) { cancelAnimationFrame(state.spineRaf); state.spineRaf = null; }
       if (state.spineWheelHandler) { window.removeEventListener('wheel', state.spineWheelHandler); state.spineWheelHandler = null; }
       if (state.spineKeyHandler) { window.removeEventListener('keydown', state.spineKeyHandler); state.spineKeyHandler = null; }
+      if (state.spineResizeHandler) { window.removeEventListener('resize', state.spineResizeHandler); state.spineResizeHandler = null; }
       if (state.spinePointerMoveHandler) { window.removeEventListener('pointermove', state.spinePointerMoveHandler); state.spinePointerMoveHandler = null; }
       if (state.spinePointerUpHandler) { window.removeEventListener('pointerup', state.spinePointerUpHandler); state.spinePointerUpHandler = null; }
       state.spineJumpFn = null;
@@ -3357,6 +3746,7 @@
               <button type="button" class="tag-block ${state.route.page === 'about' ? 'active' : ''}" onclick="navigate({page:'about'}, {mode:'staircase'})">About</button>
               <button type="button" class="tag-block" onclick="openContact()">Contact</button>
             </div>
+            <button type="button" class="tag-block nav-mobile-back" onclick="closeSubpage()">← Close</button>
             <button type="button" class="tag-block" onclick="toggleMenu()">
               ${state.menuOpen ? '×' : 'Menu'}
             </button>
@@ -3403,6 +3793,14 @@
             `).join('')}
           </aside>
 
+          <nav class="mobile-disc-strip" id="mobileDiscStrip" aria-label="项目分类筛选">
+            <button type="button" class="mobile-disc-chip ${!state.selectedDiscipline ? 'lit' : ''}" data-disc="" onclick="toggleDiscipline(null)">全部</button>
+            ${DISCIPLINES.map((d) => `
+              <button type="button" class="mobile-disc-chip ${state.selectedDiscipline === d.key ? 'lit' : ''}"
+                data-disc="${d.key}" onclick="toggleDiscipline('${d.key}')">${d.zh} ${discCounts[d.key] || 0}</button>
+            `).join('')}
+          </nav>
+
           <div class="eye-rail">
             <button type="button" id="eyeToggleBtn" class="eye-btn ${state.eyeOpen ? 'open' : ''}" onclick="toggleEye()" title="点击切换色块 / 真实空间实景图" aria-label="切换色块与实景图">
               ${eyeSvg()}
@@ -3420,7 +3818,7 @@
                       <span class="swatch-edge" style="background-color:${project.swatchColor};"></span>
                     </div>
                   </button>
-                  <div class="swatch-callout">
+                  <div class="swatch-callout" onclick="openProjectBySlug('${project.slug}', this.previousElementSibling)">
                     <span class="tag-block callout-title">
                       ${project.title} · ${project.displayYear || project.year || ''}
                     </span>
@@ -3433,8 +3831,8 @@
 
           <div class="home-tagline">
             <span>${PROFILE.name}</span>
-            <span style="opacity:0.45;">/</span>
-            <span>${PROFILE.tagline}</span>
+            <span class="home-tagline-sep" style="opacity:0.45;">/</span>
+            <span class="home-tagline-en">${PROFILE.tagline}</span>
           </div>
         </main>
       `;
@@ -3444,8 +3842,9 @@
       const rows = Array.from(document.querySelectorAll('.spine-row'));
       const blocks = rows.map(r => r.querySelector('.swatch-block'));
 
-      const itemH = 92;
-      const cycleH = base.length * itemH;
+      let itemH = Math.round(rows[0]?.getBoundingClientRect().height) || 92;
+      let cycleH = base.length * itemH;
+      const isNarrowViewport = () => window.innerWidth <= 960;
       // 柔和恒定的自动滚动速度（px/s），无论 60Hz / 120Hz 屏幕速率完全一致
       const AUTO_SPEED = 32;
 
@@ -3460,13 +3859,20 @@
       // 稳态起始于中段（-cycleH），上下均保留完整 1 轮循环缓冲
       let currentY = needsEntrance ? window.innerHeight : -cycleH;
       let jumpTargetY = null; // 点击左侧学科筛选时短暂平滑定位到目标项目
-      let wheelTarget = 0;    // 鼠标滚轮快速选择项目时的阻尼位移队列
+      let wheelTarget = 0;    // 鼠标滚轮 / 手指滑动快速选择项目时的阻尼位移队列
       let wheelActiveUntil = 0;
       let wheelHoverActive = false;
       let lastFrameTs = performance.now();
-      let speedFactor = 1;    // 0（悬停/滚轮暂停）↔ 1（正常自动匀速）
+      let speedFactor = 1;    // 0（悬停/滚轮/触控暂停）↔ 1（正常自动匀速）
       let pointerOverSpine = false;
       let lastPointerY = window.innerHeight * 0.5;
+      let touchDragging = false;
+      let touchStartY = 0;
+      let touchLastY = 0;
+      let touchLastTs = 0;
+      let touchVelocity = 0;
+      let touchMovedDist = 0;
+      let suppressClickUntil = 0;
 
       function finishOpeningRise() {
         if (openingPhase === 'done') return;
@@ -3508,25 +3914,90 @@
         return Math.max(0, Math.min(items.length - 1, raw));
       }
 
-      // 悬停在彩色条上时优雅减速暂停并展开项目信息，移开后自动恢复匀速滚动
+      // 悬停在彩色条上时优雅减速暂停并展开项目信息，移开后自动恢复匀速滚动（仅限桌面非触控）
       track.addEventListener('mouseenter', (e) => {
+        if (isNarrowViewport()) return;
         pointerOverSpine = true;
         lastPointerY = e.clientY;
         if (openingPhase === 'done') updateHoverVisuals(getUidAtScreenY(lastPointerY));
       });
       track.addEventListener('mousemove', (e) => {
+        if (isNarrowViewport()) return;
         pointerOverSpine = true;
         lastPointerY = e.clientY;
         if (openingPhase === 'done') updateHoverVisuals(getUidAtScreenY(lastPointerY));
       });
       track.addEventListener('mouseleave', () => {
+        if (isNarrowViewport()) return;
         pointerOverSpine = false;
         updateHoverVisuals(null);
       });
 
+      // 移动端手指上下拖动脊柱 + 惯性滑动，停止滑动后自动恢复柔和匀速滚动
+      stageEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target && e.target.closest('.mobile-disc-strip, .eye-rail')) return;
+        if (openingPhase === 'waiting') return;
+        if (openingPhase === 'rising') finishOpeningRise();
+        touchDragging = true;
+        jumpTargetY = null;
+        wheelTarget = 0;
+        touchStartY = e.touches[0].clientY;
+        touchLastY = touchStartY;
+        touchLastTs = performance.now();
+        touchVelocity = 0;
+        touchMovedDist = 0;
+      }, { passive: true });
+
+      stageEl.addEventListener('touchmove', (e) => {
+        if (!touchDragging || !e.touches || e.touches.length !== 1) return;
+        const y = e.touches[0].clientY;
+        const dy = y - touchLastY;
+        const nowTs = performance.now();
+        const dtMs = Math.max(8, nowTs - touchLastTs);
+        touchMovedDist += Math.abs(dy);
+        if (touchMovedDist > 6) {
+          e.preventDefault();
+          currentY += dy;
+          touchVelocity = (dy / dtMs) * 16; // px per 16ms frame
+          wheelActiveUntil = nowTs + 950;
+        }
+        touchLastY = y;
+        touchLastTs = nowTs;
+      }, { passive: false });
+
+      stageEl.addEventListener('touchend', () => {
+        if (!touchDragging) return;
+        touchDragging = false;
+        if (touchMovedDist > 8) {
+          suppressClickUntil = performance.now() + 260;
+          wheelTarget += Math.max(-900, Math.min(900, touchVelocity * 14));
+          wheelActiveUntil = performance.now() + 1100;
+        }
+      }, { passive: true });
+
+      stageEl.addEventListener('click', (e) => {
+        if (performance.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      // 视口尺寸变化时动态同步行高，确保 3 段无缝循环永不错位
+      state.spineResizeHandler = () => {
+        const nextH = Math.round(rows[0]?.getBoundingClientRect().height) || 92;
+        if (nextH !== itemH) {
+          const ratio = currentY / (cycleH || 1);
+          itemH = nextH;
+          cycleH = base.length * itemH;
+          currentY = ratio * cycleH;
+        }
+      };
+      window.addEventListener('resize', state.spineResizeHandler);
+
       if (!needsEntrance) {
         state.hoveredUid = -1;
-        updateHoverVisuals(null);
+        updateHoverVisuals(isNarrowViewport() ? getUidAtScreenY(window.innerHeight * 0.48) : null);
       }
 
       state.unlockSpineEntrance = () => {
@@ -3539,7 +4010,7 @@
 
       state.spineJumpFn = (baseIndex) => {
         finishOpeningRise();
-        const centerOffset = window.innerHeight / 2 - itemH / 2;
+        const centerOffset = window.innerHeight * 0.48 - itemH / 2;
         const targetUid = base.length + baseIndex;
         jumpTargetY = centerOffset - targetUid * itemH;
       };
@@ -3559,7 +4030,9 @@
           track.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`;
 
           const visibleCount = Math.min(blocks.length, Math.ceil(window.innerHeight / itemH) + 3);
-          const maxScaleX = Math.min(4.9, Math.max(2.2, (window.innerWidth * 0.78) / 92));
+          const maxScaleX = isNarrowViewport()
+            ? Math.min(2.6, Math.max(1.5, (window.innerWidth * 0.56) / itemH))
+            : Math.min(4.9, Math.max(2.2, (window.innerWidth * 0.78) / 92));
           const maxExtra = maxScaleX - 1;
           let anyWaveActive = p < 1;
 
@@ -3588,15 +4061,15 @@
               currentY = jumpTargetY;
               jumpTargetY = null;
             }
-          } else {
-            // 1. 鼠标滚轮快速选项目：弹性阻尼丝滑追随
+          } else if (!touchDragging) {
+            // 1. 鼠标滚轮 / 手指惯性快速选项目：弹性阻尼丝滑追随
             if (Math.abs(wheelTarget) > 0.05) {
-              const step = wheelTarget * Math.min(1, dt * 11);
+              const step = wheelTarget * Math.min(1, dt * 10.5);
               currentY += step;
               wheelTarget -= step;
               if (Math.abs(wheelTarget) < 0.05) wheelTarget = 0;
             }
-            // 2. 自动柔和滚动：悬停或滚轮操作时平缓让位，静置后自动丝滑恢复匀速流动
+            // 2. 自动柔和滚动：悬停或滚轮/触控操作时平缓让位，静置后自动丝滑恢复匀速流动
             const wheelBusy = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.05;
             const targetFactor = (pointerOverSpine || wheelBusy) ? 0 : 1;
             speedFactor += (targetFactor - speedFactor) * Math.min(1, dt * 6.5);
@@ -3616,17 +4089,22 @@
 
           track.style.transform = `translate3d(0, ${currentY.toFixed(2)}px, 0)`;
 
-          // 滚轮快速选择期间：实时高亮并展开指针下（或屏幕垂直中心）的项目色块与浮签
-          const wheelFocused = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.2;
-          if (wheelFocused) {
-            wheelHoverActive = true;
-            updateHoverVisuals(getUidAtScreenY(pointerOverSpine ? lastPointerY : window.innerHeight * 0.5));
-          } else if (wheelHoverActive) {
-            wheelHoverActive = false;
-            if (pointerOverSpine) updateHoverVisuals(getUidAtScreenY(lastPointerY));
-            else updateHoverVisuals(null);
-          } else if (pointerOverSpine && speedFactor > 0.01) {
-            updateHoverVisuals(getUidAtScreenY(lastPointerY));
+          // 手机端：始终自动点亮并展开屏幕中央的项目色块与名称，手指滑动或自动流动都能一眼看清当前项目
+          if (isNarrowViewport()) {
+            updateHoverVisuals(getUidAtScreenY(window.innerHeight * 0.48));
+          } else {
+            // 桌面端：滚轮快速选择期间实时高亮并展开指针下（或屏幕垂直中心）的项目色块与浮签
+            const wheelFocused = now < wheelActiveUntil || Math.abs(wheelTarget) > 0.2;
+            if (wheelFocused) {
+              wheelHoverActive = true;
+              updateHoverVisuals(getUidAtScreenY(pointerOverSpine ? lastPointerY : window.innerHeight * 0.5));
+            } else if (wheelHoverActive) {
+              wheelHoverActive = false;
+              if (pointerOverSpine) updateHoverVisuals(getUidAtScreenY(lastPointerY));
+              else updateHoverVisuals(null);
+            } else if (pointerOverSpine && speedFactor > 0.01) {
+              updateHoverVisuals(getUidAtScreenY(lastPointerY));
+            }
           }
         }
         state.spineRaf = requestAnimationFrame(tick);
@@ -3655,9 +4133,13 @@
     }
 
     function toggleDiscipline(key) {
-      state.selectedDiscipline = state.selectedDiscipline === key ? null : key;
+      state.selectedDiscipline = (!key || state.selectedDiscipline === key) ? null : key;
       document.querySelectorAll('.discipline-btn').forEach((btn) => {
         btn.classList.toggle('lit', state.selectedDiscipline === btn.dataset.disc);
+      });
+      document.querySelectorAll('.mobile-disc-chip').forEach((btn) => {
+        const d = btn.dataset.disc || null;
+        btn.classList.toggle('lit', state.selectedDiscipline === d);
       });
       document.querySelectorAll('.spine-row').forEach((row) => {
         const proj = state.spineList.find(p => p.slug === row.dataset.slug);
@@ -4348,7 +4830,7 @@
                           style="left:${(pos.x / 860 * 100).toFixed(3)}%;top:${(pos.y / 560 * 100).toFixed(3)}%;width:${(pos.w / 860 * 100).toFixed(3)}%;height:${(pos.h / 560 * 100).toFixed(3)}%;background:${p.swatchColor};color:${p.ink};"
                           onmouseenter="hoverIndexProject('${p.slug}', true)"
                           onmouseleave="clearAtlasTrace()"
-                          onclick="openProjectBySlug('${p.slug}', this)"
+                          onclick="handleAtlasBlockClick('${p.slug}', this)"
                           aria-label="${p.index} ${p.title}">
                           <span class="ab-photo"><img src="${p.thumbSrc}" alt="" loading="lazy" /></span>
                           <span class="ab-edge" style="background:${p.swatchColor};"></span>
@@ -4478,6 +4960,14 @@
     }
 
     function setIndexView(v) { applyAtlasMode(v); }
+    function handleAtlasBlockClick(slug, el) {
+      // 移动端无悬停状态：首次轻点先高亮并切换下方建筑画册预览卡，再次点击同一色块或点「进入完整案例」即跳转
+      if (window.innerWidth <= 960 && state.indexHoverSlug !== slug) {
+        hoverIndexProject(slug, false);
+        return;
+      }
+      openProjectBySlug(slug, el);
+    }
     function setIndexSort(s) { state.indexSort = s; renderIndex(); }
     function setIndexFilter(f) {
       if (f === 'All') state.mapLock = null;
@@ -5385,7 +5875,7 @@
                 const kvAr = (keyVisual.w && keyVisual.h) ? (keyVisual.w / keyVisual.h) : (Number(keyVisual.ratio) || 1.78);
                 const kvDims = (keyVisual.w && keyVisual.h) ? ` width="${keyVisual.w}" height="${keyVisual.h}"` : '';
                 const kvMediaHtml = isVideo
-                  ? `<video src="${keyVisual.src}"${keyVisual.poster ? ` poster="${keyVisual.poster}"` : ''} autoplay loop muted playsinline preload="auto"${kvDims} onerror="fallbackMedia(this)" style="width:100%;height:auto;display:block;"></video>`
+                  ? `<video src="${keyVisual.src}"${keyVisual.poster ? ` poster="${keyVisual.poster}"` : ''} autoplay loop muted playsinline webkit-playsinline="true" preload="auto"${kvDims} onerror="fallbackMedia(this)" style="width:100%;height:auto;display:block;"></video>`
                   : `<img src="${keyVisual.src}" alt="${keyVisual.title}"${kvDims} decoding="async" onerror="fallbackMedia(this)" />`;
                 return `
                   <section class="case-key-visual stagger-in" style="animation-delay:0.14s;">
@@ -6883,6 +7373,27 @@
       document.documentElement.classList.toggle('dark', state.isDark);
     });
     document.getElementById('contactModal').addEventListener('click', closeContact);
+    // 全屏灯箱移动端左右轻扫切图手势（未放大状态下生效）
+    (function bindLightboxSwipe() {
+      const wrap = document.getElementById('lbStageWrap');
+      if (!wrap) return;
+      let sx = 0, sy = 0, tracking = false;
+      wrap.addEventListener('touchstart', (e) => {
+        if (state.lightboxZoomed || !e.touches || e.touches.length !== 1) return;
+        tracking = true;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      wrap.addEventListener('touchend', (e) => {
+        if (!tracking || state.lightboxZoomed || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
     window.addEventListener('hashchange', () => {
       if (state.suppressHashRender) {
         state.suppressHashRender = false;
